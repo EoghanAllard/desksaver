@@ -1,0 +1,12 @@
+{
+  "name": "desksaver",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Proof of concept hot desk and office booking app",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "reset": "node server.js --reset"
+  },
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DeskSaver</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%230b6e99%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- Sign in -->
+  <section id="login-view" class="login hidden">
+    <form id="login-form" class="login-card">
+      <div class="brand big">Desk<span>Saver</span></div>
+      <p class="muted">Book a desk or office for your days in the office.</p>
+      <label>Work email<input id="login-email" type="email" autocomplete="username" required></label>
+      <label>Password<input id="login-password" type="password" autocomplete="current-password" required></label>
+      <p id="login-error" class="error"></p>
+      <button type="submit" class="primary">Sign in</button>
+      <p class="hint">Demo: <b>admin@example.com</b> or <b>staff@example.com</b>, password <b>Demo123!</b></p>
+    </form>
+  </section>
+
+  <!-- Main app -->
+  <section id="app-view" class="hidden">
+    <header class="topbar">
+      <div class="brand">Desk<span>Saver</span></div>
+      <nav>
+        <button data-view="map" class="tab-btn active">Book a space</button>
+        <button data-view="who" class="tab-btn">Who's in</button>
+        <button data-view="mine" class="tab-btn">My bookings</button>
+        <button data-view="users" class="tab-btn admin-only">Users</button>
+      </nav>
+      <div class="me"><span id="me-name"></span><span id="me-role" class="badge"></span><button id="logout" class="link">Sign out</button></div>
+    </header>
+
+    <div class="controls" id="controls">
+      <div class="group">
+        <span class="label">Day(s)</span>
+        <div id="day-chips" class="chips"></div>
+        <input id="admin-date" type="date" class="admin-only" title="Admins can add any future date">
+      </div>
+      <div class="group">
+        <span class="label">Time</span>
+        <div class="seg" id="slot-seg">
+          <button data-slot="full" class="active">Full day</button>
+          <button data-slot="am">Morning</button>
+          <button data-slot="pm">Afternoon</button>
+          <button data-slot="custom">Custom</button>
+        </div>
+        <span id="custom-times" class="hidden">
+          <select id="start-time"></select> to <select id="end-time"></select>
+        </span>
+        <span id="time-summary" class="muted"></span>
+      </div>
+      <div class="group">
+        <span class="label">Show</span>
+        <div class="seg" id="type-seg">
+          <button data-type="all" class="active">All</button>
+          <button data-type="desk">Desks</button>
+          <button data-type="office">Offices</button>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <!-- Map view -->
+      <div id="view-map" class="view">
+        <div class="map-wrap">
+          <div class="building-tabs" id="building-tabs"></div>
+          <div class="legend">
+            <span><i class="sw free"></i>Free</span>
+            <span><i class="sw partial"></i>Free at your time, booked at others</span>
+            <span><i class="sw booked"></i>Booked</span>
+            <span><i class="sw mine"></i>Yours</span>
+          </div>
+          <div class="map-box"><svg id="map" role="img" aria-label="Site map"></svg></div>
+          <div id="tooltip" class="tooltip hidden"></div>
+        </div>
+        <aside class="panel" id="panel">
+          <p class="muted">Pick a desk or office on the map to see who has booked it and to book it yourself.</p>
+        </aside>
+      </div>
+
+      <!-- Who's in -->
+      <div id="view-who" class="view hidden">
+        <div class="list-head">
+          <h2>Who's in on <select id="who-date"></select></h2>
+          <input id="who-search" type="search" placeholder="Search by name, desk or building">
+        </div>
+        <table class="table"><thead><tr><th>Name</th><th>Space</th><th>Building</th><th>Time</th><th></th></tr></thead><tbody id="who-body"></tbody></table>
+      </div>
+
+      <!-- My bookings -->
+      <div id="view-mine" class="view hidden">
+        <h2>My upcoming bookings</h2>
+        <table class="table"><thead><tr><th>Date</th><th>Space</th><th>Building</th><th>Time</th><th></th></tr></thead><tbody id="mine-body"></tbody></table>
+      </div>
+
+      <!-- Admin: users -->
+      <div id="view-users" class="view hidden">
+        <h2>Users</h2>
+        <form id="user-form" class="inline-form">
+          <input name="name" placeholder="Full name" required>
+          <input name="email" type="email" placeholder="Email" required>
+          <input name="password" type="text" placeholder="Temporary password (8+ chars)" required minlength="8">
+          <select name="role"><option value="staff">Staff</option><option value="admin">Admin</option></select>
+          <button class="primary">Add user</button>
+        </form>
+        <table class="table"><thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead><tbody id="users-body"></tbody></table>
+      </div>
+    </main>
+  </section>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
