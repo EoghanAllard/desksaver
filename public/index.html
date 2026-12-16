@@ -29,7 +29,8 @@
         <button data-view="map" class="tab-btn active">Book a space</button>
         <button data-view="who" class="tab-btn">Who's in</button>
         <button data-view="mine" class="tab-btn">My bookings</button>
-        <button data-view="users" class="tab-btn admin-only">Users</button>
+        <button data-view="reports" class="tab-btn admin-only">Reports</button>
+        <button data-view="admin" class="tab-btn admin-only">Admin</button>
       </nav>
       <div class="me"><span id="me-name"></span><span id="me-role" class="badge"></span><button id="logout" class="link">Sign out</button></div>
     </header>
@@ -54,6 +55,10 @@
         <span id="time-summary" class="muted"></span>
       </div>
       <div class="group">
+        <span class="label">Needs</span>
+        <div id="need-chips" class="chips"></div>
+      </div>
+      <div class="group">
         <span class="label">Show</span>
         <div class="seg" id="type-seg">
           <button data-type="all" class="active">All</button>
@@ -63,6 +68,7 @@
       </div>
     </div>
 
+    <div id="checkin-banner" class="banner hidden"></div>
     <main>
       <!-- Map view -->
       <div id="view-map" class="view">
@@ -73,6 +79,8 @@
             <span><i class="sw partial"></i>Free at your time, booked at others</span>
             <span><i class="sw booked"></i>Booked</span>
             <span><i class="sw mine"></i>Yours</span>
+            <span><i class="sw blocked"></i>Unavailable</span>
+            <span>★ Favourite</span>
           </div>
           <div class="map-box"><svg id="map" role="img" aria-label="Site map"></svg></div>
           <div id="tooltip" class="tooltip hidden"></div>
@@ -88,26 +96,63 @@
           <h2>Who's in on <select id="who-date"></select></h2>
           <input id="who-search" type="search" placeholder="Search by name, desk or building">
         </div>
-        <table class="table"><thead><tr><th>Name</th><th>Space</th><th>Building</th><th>Time</th><th></th></tr></thead><tbody id="who-body"></tbody></table>
+        <table class="table"><thead><tr><th>Name</th><th>Space</th><th>Building</th><th>Time</th><th>Status</th><th></th></tr></thead><tbody id="who-body"></tbody></table>
       </div>
 
       <!-- My bookings -->
       <div id="view-mine" class="view hidden">
         <h2>My upcoming bookings</h2>
-        <table class="table"><thead><tr><th>Date</th><th>Space</th><th>Building</th><th>Time</th><th></th></tr></thead><tbody id="mine-body"></tbody></table>
+        <table class="table"><thead><tr><th>Date</th><th>Space</th><th>Building</th><th>Time</th><th>Status</th><th></th></tr></thead><tbody id="mine-body"></tbody></table>
+        <p class="muted small" id="checkin-help"></p>
       </div>
 
-      <!-- Admin: users -->
-      <div id="view-users" class="view hidden">
-        <h2>Users</h2>
-        <form id="user-form" class="inline-form">
-          <input name="name" placeholder="Full name" required>
-          <input name="email" type="email" placeholder="Email" required>
-          <input name="password" type="text" placeholder="Temporary password (8+ chars)" required minlength="8">
-          <select name="role"><option value="staff">Staff</option><option value="admin">Admin</option></select>
-          <button class="primary">Add user</button>
-        </form>
-        <table class="table"><thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead><tbody id="users-body"></tbody></table>
+      <!-- Admin: reports -->
+      <div id="view-reports" class="view hidden">
+        <div class="list-head">
+          <h2>Reports</h2>
+          <div class="report-filters">
+            <div class="seg" id="range-seg">
+              <button data-range="7">Last 7 days</button>
+              <button data-range="30" class="active">Last 30 days</button>
+              <button data-range="90">Last 90 days</button>
+              <button data-range="ahead">Upcoming</button>
+            </div>
+            <input type="date" id="rep-from"> to <input type="date" id="rep-to">
+            <a id="csv-link" class="primary as-btn" href="#">Export bookings (CSV)</a>
+          </div>
+        </div>
+        <div id="report"></div>
+      </div>
+
+      <!-- Admin -->
+      <div id="view-admin" class="view hidden">
+        <section class="card">
+          <h2>Unavailable spaces</h2>
+          <p class="muted">Block a desk or office for maintenance, a visitor or a fixed seat. Any bookings in that range are cancelled. You can also block a space from its panel on the map.</p>
+          <form id="block-form" class="inline-form">
+            <select name="spaceId" id="block-space" required></select>
+            <input name="from" type="date" required> to <input name="to" type="date" required>
+            <input name="reason" placeholder="Reason (e.g. Broken chair)" maxlength="80">
+            <button class="primary">Block</button>
+          </form>
+          <table class="table"><thead><tr><th>Space</th><th>From</th><th>To</th><th>Reason</th><th>By</th><th></th></tr></thead><tbody id="blocks-body"></tbody></table>
+        </section>
+        <section class="card">
+          <h2>Users</h2>
+          <form id="user-form" class="inline-form">
+            <input name="name" placeholder="Full name" required>
+            <input name="email" type="email" placeholder="Email" required>
+            <input name="password" type="text" placeholder="Temporary password (8+ chars)" required minlength="8">
+            <select name="role"><option value="staff">Staff</option><option value="admin">Admin</option></select>
+            <button class="primary">Add user</button>
+          </form>
+          <div class="scroll"><table class="table"><thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead><tbody id="users-body"></tbody></table></div>
+        </section>
+        <section class="card">
+          <h2>Activity log</h2>
+          <p class="muted">The last 200 bookings, cancellations, overrides and admin changes.</p>
+          <div class="scroll"><table class="table"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Details</th></tr></thead><tbody id="audit-body"></tbody></table></div>
+        </section>
       </div>
     </main>
   </section>

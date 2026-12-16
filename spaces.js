@@ -17,6 +17,23 @@ const BUILDINGS = [
 
 const MAP = { width: 1000, height: 620 };
 
+// Equipment people can filter on. Edit the labels here; each space lists the keys it has.
+const FEATURES = {
+  'dual-monitor': 'Dual monitors',
+  docking: 'Docking station',
+  standing: 'Standing desk',
+  window: 'Window seat',
+  quiet: 'Quiet zone',
+  video: 'Video conferencing',
+  whiteboard: 'Whiteboard',
+};
+
+// Deterministic "random" so the demo layout is the same every time.
+function pick(i, salt, chance) {
+  const x = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
+  return x - Math.floor(x) < chance;
+}
+
 function generate() {
   const buildings = [];
   const spaces = [];
@@ -32,6 +49,8 @@ function generate() {
       spaces.push({
         id: `${b.id}-O${n}`, name: `Office ${b.id}-${n}`, type: 'office', buildingId: b.id,
         x: 30 + col * 120, y: top ? 20 : 500, w: 108, h: 100,
+        capacity: i % 3 === 0 ? 4 : i % 3 === 1 ? 2 : 1,
+        features: ['window', 'dual-monitor', ...(i % 2 === 0 ? ['video'] : []), ...(i % 3 === 0 ? ['whiteboard'] : [])],
       });
     }
 
@@ -47,6 +66,13 @@ function generate() {
         x: 60 + podCol * 170 + (seat % 2) * 56,
         y: 160 + podRow * 160 + Math.floor(seat / 2) * 52,
         w: 50, h: 44,
+        features: [
+          ...(pick(i, b.id.charCodeAt(0), 0.6) ? ['dual-monitor'] : []),
+          ...(pick(i, 3, 0.75) ? ['docking'] : []),
+          ...(pick(i, 5 + b.id.charCodeAt(0), 0.25) ? ['standing'] : []),
+          ...(podRow === 0 ? ['window'] : []),
+          ...(podCol === 4 ? ['quiet'] : []),
+        ],
       });
     }
   }
@@ -55,7 +81,7 @@ function generate() {
     { buildingId: b.id, label: 'Entrance', x: 880, y: 270, w: 100, h: 80 },
     { buildingId: b.id, label: 'Kitchen', x: 880, y: 160, w: 100, h: 90 },
   ]).flat();
-  return { buildings, spaces, features };
+  return { buildings, spaces, features, equipment: FEATURES };
 }
 
 function buildSpaces() {
@@ -63,6 +89,8 @@ function buildSpaces() {
   if (fs.existsSync(custom)) {
     const data = JSON.parse(fs.readFileSync(custom, 'utf8'));
     data.features = data.features || [];
+    data.equipment = data.equipment || FEATURES;
+    data.spaces.forEach((sp) => { sp.features = sp.features || []; });
     return data;
   }
   return generate();

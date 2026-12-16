@@ -4,13 +4,18 @@ A small web app for booking hot desks and offices across three buildings.
 
 - Sign in with email and password (Microsoft sign-in comes later, see [docs/ROLLOUT.md](docs/ROLLOUT.md)).
 - Pick one or more days (today and up to 2 days ahead) and a time: full day, morning, afternoon or custom hours.
-- See a clickable map of Building A, B and C. Colours show what is free, booked, or yours. Hover or click to see who booked it.
+- See a clickable map of Building A, B and C. Colours show what is free, booked, yours or unavailable. Hover or click to see who booked it.
+- Filter by equipment (dual monitors, docking station, standing desk, window seat, quiet zone, video conferencing, whiteboard).
 - Book a desk or office. Double bookings are blocked, and a person can't hold two spaces at the same time.
-- **Who's in** lists everyone booked on a day, with search.
-- **My bookings** lists your upcoming bookings so you can cancel them.
+- **Favourites:** star a desk and it appears in the side panel for quick booking.
+- **Check-in:** people check in when they arrive (opens 30 minutes before the start). If nobody checks in within 60 minutes of the start, the space is released for someone else.
+- **Who's in** lists everyone booked on a day, with search and check-in status.
+- **My bookings** lists your upcoming bookings so you can check in or cancel.
 - **Admins** can book further ahead, book for someone else, override (cancel) clashing bookings, cancel anyone's booking, and add users.
+- **Admin page:** block a desk or office for a date range (maintenance, visitor, fixed seat), manage users, and see an activity log of every booking, cancellation and override.
+- **Reports** (admins): average and peak occupancy, daily and weekday trends, occupancy by building and desk/office, booking lengths, most and least used spaces, most days in the office, no-show rate and repeat no-shows, cancellations. Export the bookings for any date range to CSV (opens in Excel).
 
-The sample data has 100 desks and 30 offices, 20 demo people and some random bookings so the map isn't empty.
+The sample data has 100 desks and 30 offices, 120 demo people and six weeks of made-up booking history so the reports have something to show.
 
 ## Run it on your computer
 
@@ -31,7 +36,7 @@ Demo accounts (password `Demo123!` for all):
 | staff@example.com | Staff |
 | aoife.murphy@example.com, ciaran.kelly@example.com, … | Staff (see the Users tab as admin) |
 
-To start over with fresh demo data, stop the app (Ctrl+C) and run `node server.js --reset`.
+To start over with fresh demo data, stop the app (Ctrl+C) and run `node server.js --reset`. **If you ran the first version, do this once** to get the new demo people and booking history.
 To use a different port: `$env:PORT=8080; node server.js` in PowerShell, or `PORT=8080 node server.js` on Mac/Linux.
 
 ### Let colleagues try it on your office network
@@ -50,7 +55,9 @@ Windows may ask to allow Node.js through the firewall the first time. This is fi
 
 ### Changing the rules
 
-Edit `RULES` at the top of `server.js`: opening hours, what morning/afternoon mean, how many days ahead people can book, and the custom-time step.
+Edit `RULES` at the top of `server.js`: opening hours, what morning/afternoon mean, how many days ahead people can book, the custom-time step, and the check-in rules (turn check-in off with `required: false`).
+
+Equipment names are in `FEATURES` at the top of `spaces.js`.
 
 ### Using real floor plans
 
@@ -66,5 +73,6 @@ The maps are generated placeholders. To use real ones:
 - Bookings are stored in a single JSON file, which is fine for a demo but not for 1,400 people. The roll-out guide covers moving to a proper database.
 - Sign-in uses its own passwords and sessions are lost when the app restarts (people just sign in again).
 - No email or Teams notifications yet.
+- Everyone can see who booked each space (as you asked). If that needs to be limited later, it's a small change.
 
 See [docs/ROLLOUT.md](docs/ROLLOUT.md) for how to make it available to the whole company.

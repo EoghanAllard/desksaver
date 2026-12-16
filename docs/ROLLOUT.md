@@ -28,7 +28,7 @@ For ~600 people a day this fits comfortably on the smallest paid App Service pla
 2. **Use Microsoft sign-in instead of passwords.** With built-in authentication, App Service passes the signed-in user to the app in the `X-MS-CLIENT-PRINCIPAL` headers. The app reads the name and email from there, creates the user on their first visit, and removes the login page and password code. Admin status comes from the Entra group or app role.
 3. **Real floor plans.** Put the plan images in and position the desks (see README). A small "edit layout" screen for admins would save hand-editing coordinates.
 4. **Settings in environment variables.** Database connection, booking rules and admin group, instead of values in the code.
-5. **Nice to have:** Outlook calendar invites or Teams messages for bookings (via Microsoft Graph), a check-in button that frees up no-show desks at, say, 10:00, and simple usage reports for facilities.
+5. **Nice to have:** Outlook calendar invites or Teams reminders for bookings and check-in (via Microsoft Graph), QR codes on desks for one-tap check-in, scheduled weekly reports emailed to facilities, and team "neighbourhoods" so teams can sit together.
 
 ## Steps to go live
 
